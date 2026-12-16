@@ -1,0 +1,21 @@
+{
+  "assignmentNumber": 4347,
+  "project": "Retail: Order / Inventory",
+  "serviceA": "Order service (REST, SOAP, WebSocket)",
+  "serviceB": "Inventory service (gRPC)",
+  "namespace": "scm-4347",
+  "images": {
+    "order": "scm-4347-order-service:1.0.0",
+    "inventory": "scm-4347-inventory-service:1.0.0"
+  },
+  "resources": [
+    { "id": "4347-R1", "initialCapacity": 4367 },
+    { "id": "4347-R2", "initialCapacity": 4372 },
+    { "id": "4347-R3", "initialCapacity": 4377 }
+  ],
+  "businessRule": {
+    "description": "Resource 1 must retain at least 2 units",
+    "resourceId": "4347-R1",
+    "minimumRetainedUnits": 2
+  }
+}
