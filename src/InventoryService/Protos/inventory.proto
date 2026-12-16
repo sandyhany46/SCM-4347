@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+option csharp_namespace = "InventoryService.Grpc";
+package inventory.v1;
+
+service InventoryApi {
+  rpc GetAvailability (AvailabilityRequest) returns (AvailabilityReply);
+  rpc Reserve (ReserveRequest) returns (ChangeReply);
+  rpc Adjust (AdjustRequest) returns (ChangeReply);
+  rpc Release (ReleaseRequest) returns (ChangeReply);
+  rpc Reset (ResetRequest) returns (ResetReply);
+}
+
+message AvailabilityRequest { string resource_id = 1; }
+message AvailabilityReply {
+  string resource_id = 1;
+  int32 capacity = 2;
+  int32 available = 3;
+  int32 min_retained = 4;
+}
+message ReserveRequest {
+  string reservation_id = 1;
+  string resource_id = 2;
+  int32 quantity = 3;
+}
+message AdjustRequest {
+  string reservation_id = 1;
+  int32 new_quantity = 2;
+}
+message ReleaseRequest { string reservation_id = 1; }
+message ChangeReply {
+  string reservation_id = 1;
+  string resource_id = 2;
+  int32 quantity = 3;
+  int32 remaining = 4;
+}
+message ResetRequest {}
+message ResetReply { int32 resources = 1; }
