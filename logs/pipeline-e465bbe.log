@@ -1,0 +1,166 @@
+
+[19:06:57] Pipeline started for commit e465bbe
+[19:06:57] >> build order image scm-4347-order-service:e465bbe
+#0 building with "desktop-linux" instance using docker driver
+System.Management.Automation.RemoteException
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 435B 0.0s done
+#1 DONE 0.1s
+System.Management.Automation.RemoteException
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#2 DONE 0.4s
+System.Management.Automation.RemoteException
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+#3 DONE 1.0s
+System.Management.Automation.RemoteException
+#4 [internal] load .dockerignore
+#4 transferring context: 69B 0.0s done
+#4 DONE 0.1s
+System.Management.Automation.RemoteException
+#5 [internal] load build context
+#5 DONE 0.0s
+System.Management.Automation.RemoteException
+#6 [build 1/5] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+#6 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e 0.1s done
+#6 DONE 0.1s
+System.Management.Automation.RemoteException
+#7 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4
+#7 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4 0.1s done
+#7 DONE 0.1s
+System.Management.Automation.RemoteException
+#5 [internal] load build context
+#5 transferring context: 19.59kB 0.0s done
+#5 DONE 0.1s
+System.Management.Automation.RemoteException
+#8 [build 2/5] WORKDIR /src
+#8 CACHED
+System.Management.Automation.RemoteException
+#9 [build 4/5] COPY src/OrderService/ src/OrderService/
+#9 CACHED
+System.Management.Automation.RemoteException
+#10 [build 5/5] RUN dotnet publish src/OrderService/OrderService.csproj -c Release -o /app
+#10 CACHED
+System.Management.Automation.RemoteException
+#11 [stage-1 2/3] WORKDIR /app
+#11 CACHED
+System.Management.Automation.RemoteException
+#12 [build 3/5] COPY src/InventoryService/Protos/ src/InventoryService/Protos/
+#12 CACHED
+System.Management.Automation.RemoteException
+#13 [stage-1 3/3] COPY --from=build /app .
+#13 CACHED
+System.Management.Automation.RemoteException
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:12a26ef5b2edf0c87bcc994047c8284ec3f9b8d95027a645470bb10fda4c3a6f done
+#14 exporting config sha256:af351157fb4e116fb5ad9ea680110356fe52f321bc3b126e09ba80cbd2626d49 done
+#14 exporting attestation manifest sha256:7e09691993630efbe849c9c57735043281243a5d8d8301e29409807b0f49581c 0.0s done
+#14 exporting manifest list sha256:17ff783deb2f1fccb989b3df7ee0b2bc181a3ac037c1bbbdba01b49d44fc411a 0.0s done
+#14 naming to docker.io/library/scm-4347-order-service:e465bbe
+#14 naming to docker.io/library/scm-4347-order-service:e465bbe done
+#14 unpacking to docker.io/library/scm-4347-order-service:e465bbe 0.0s done
+#14 DONE 0.2s
+[19:07:00] >> build inventory image scm-4347-inventory-service:e465bbe
+#0 building with "desktop-linux" instance using docker driver
+System.Management.Automation.RemoteException
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 396B 0.0s done
+#1 DONE 0.0s
+System.Management.Automation.RemoteException
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+#2 DONE 0.1s
+System.Management.Automation.RemoteException
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#3 DONE 0.2s
+System.Management.Automation.RemoteException
+#4 [internal] load .dockerignore
+#4 transferring context: 69B done
+#4 DONE 0.0s
+System.Management.Automation.RemoteException
+#5 [internal] load build context
+#5 DONE 0.0s
+System.Management.Automation.RemoteException
+#6 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4
+#6 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4 0.1s done
+#6 DONE 0.1s
+System.Management.Automation.RemoteException
+#7 [build 1/4] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+#7 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e 0.1s done
+#7 DONE 0.1s
+System.Management.Automation.RemoteException
+#5 [internal] load build context
+#5 transferring context: 9.22kB 0.0s done
+#5 DONE 0.0s
+System.Management.Automation.RemoteException
+#8 [build 4/4] RUN dotnet publish src/InventoryService/InventoryService.csproj -c Release -o /app
+#8 CACHED
+System.Management.Automation.RemoteException
+#9 [stage-1 2/3] WORKDIR /app
+#9 CACHED
+System.Management.Automation.RemoteException
+#10 [build 2/4] WORKDIR /src
+#10 CACHED
+System.Management.Automation.RemoteException
+#11 [build 3/4] COPY src/InventoryService/ src/InventoryService/
+#11 CACHED
+System.Management.Automation.RemoteException
+#12 [stage-1 3/3] COPY --from=build /app .
+#12 CACHED
+System.Management.Automation.RemoteException
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:29e1e0103f970aeadae05f292e4513759007181d3f516adf327c8a7884c66f55 done
+#13 exporting config sha256:8fd34887b70a6c8528b4f911f295e386bade1e73084b37409d5edfca9ec4f5d8 done
+#13 exporting attestation manifest sha256:746ba5d889235a575645103c1403f4e107c15dd2d8dbe8328d0c5af61d66fefb
+#13 exporting attestation manifest sha256:746ba5d889235a575645103c1403f4e107c15dd2d8dbe8328d0c5af61d66fefb 0.0s done
+#13 exporting manifest list sha256:025758df70e05c09f7c63298bab05587604bbf778778a7948514925028bad829 0.0s done
+#13 naming to docker.io/library/scm-4347-inventory-service:e465bbe done
+#13 unpacking to docker.io/library/scm-4347-inventory-service:e465bbe 0.0s done
+#13 DONE 0.2s
+[19:07:01] >> create test network
+1da720beabba5fe82ae4595b1898491ff26dc18faec226e0626e13869335ddb0
+[19:07:01] >> start test inventory
+59f33d34a572b5f1375d10766829348be803c3916feb54879a231f1b24e71151
+[19:07:02] >> start test order
+cf1497a233c7e39857d49d18388832b3c93ca795ba531b2af98280aeeff49bb0
+[19:07:03] >> wait for test order service
+[19:07:04] >> API + security tests
+PASS admin reset                                   expected=200 actual=200
+PASS GET without token                             expected=401 actual=401
+PASS POST without token                            expected=401 actual=401
+PASS garbage token                                 expected=401 actual=401
+PASS expired token                                 expected=401 actual=401
+PASS wrong signature                               expected=401 actual=401
+PASS wrong audience                                expected=401 actual=401
+PASS wrong issuer                                  expected=401 actual=401
+PASS user POST (valid token)                       expected=201 actual=201
+PASS user GET by id                                expected=200 actual=200
+PASS user PUT -> forbidden                         expected=403 actual=403
+PASS user DELETE -> forbidden                      expected=403 actual=403
+PASS user reset -> forbidden                       expected=403 actual=403
+PASS admin PUT                                     expected=200 actual=200
+PASS admin DELETE                                  expected=204 actual=204
+PASS admin reset (cleanup)                         expected=200 actual=200
+Failures: 0
+[19:07:05] All tests passed
+[19:07:05] >> load inventory image into kind
+Image: "scm-4347-inventory-service:e465bbe" with ID "sha256:025758df70e05c09f7c63298bab05587604bbf778778a7948514925028bad829" not yet present on node "scm-4347-control-plane", loading...
+[19:07:15] >> load order image into kind
+Image: "scm-4347-order-service:e465bbe" with ID "sha256:17ff783deb2f1fccb989b3df7ee0b2bc181a3ac037c1bbbdba01b49d44fc411a" not yet present on node "scm-4347-control-plane", loading...
+[19:07:25] >> deploy inventory
+deployment.apps/inventory image updated
+[19:07:25] >> deploy order
+deployment.apps/order image updated
+[19:07:26] >> wait inventory rollout
+Waiting for deployment "inventory" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "inventory" rollout to finish: 1 old replicas are pending termination...
+deployment "inventory" successfully rolled out
+[19:07:30] >> wait order rollout
+deployment "order" successfully rolled out
+[19:07:30] >> final state
+NAME                         READY   STATUS      RESTARTS   AGE
+inventory-7d7cc8895b-mxx6l   0/1     Completed   0          14m
+inventory-85d4fc55bd-z68rp   1/1     Running     0          6s
+order-f6f489bd6-6f69w        0/1     Completed   0          11m
+order-fc894b45-n4vcm         1/1     Running     0          5s
+[19:07:31] PIPELINE SUCCEEDED for commit e465bbe
