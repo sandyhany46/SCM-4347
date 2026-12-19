@@ -11,12 +11,14 @@ var inventoryUrl = Environment.GetEnvironmentVariable("INVENTORY_GRPC_URL") ?? "
 
 builder.Services.AddSingleton(new InventoryApi.InventoryApiClient(GrpcChannel.ForAddress(inventoryUrl)));
 builder.Services.AddSingleton<ConcurrentDictionary<Guid, Order>>();
+builder.Services.AddSingleton<WebSocketHub>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddSoap();
 var app = builder.Build();
 app.UseSoap();
+app.UseWebSockets();
 app.UseSwagger();
 app.UseSwaggerUI();
 
@@ -39,9 +41,20 @@ static Dictionary<string, string[]> Validate(string? customer, string? resource,
 
 static DateTime Deadline() => DateTime.UtcNow.AddSeconds(5);
 
+app.MapGet("/ws", async (HttpContext ctx, WebSocketHub hub) =>
+{
+    if (!ctx.WebSockets.IsWebSocketRequest)
+    {
+        ctx.Response.StatusCode = 400;
+        return;
+    }
+    using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
+    await hub.HandleAsync(ws, ctx.RequestAborted);
+});
+
 var orders = app.MapGroup("/api/orders");
 
-orders.MapPost("/", async (CreateOrderRequest req, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store) =>
+orders.MapPost("/", async (CreateOrderRequest req, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store, WebSocketHub hub) =>
 {
     var errors = Validate(req.CustomerName, req.ResourceId, req.Quantity, true);
     if (errors.Count > 0) return Results.ValidationProblem(errors);
@@ -51,6 +64,7 @@ orders.MapPost("/", async (CreateOrderRequest req, InventoryApi.InventoryApiClie
         var r = await inv.ReserveAsync(new ReserveRequest { ReservationId = id.ToString(), ResourceId = req.ResourceId, Quantity = req.Quantity }, deadline: Deadline());
         var order = new Order { Id = id, CustomerName = req.CustomerName!, ResourceId = req.ResourceId!, Quantity = req.Quantity, Status = "Active", CreatedAt = DateTime.UtcNow };
         store[id] = order;
+        await hub.NotifyAsync(id, order.ResourceId, "OrderCreated", r.Remaining);
         return Results.Created($"/api/orders/{id}", new { order, remainingCapacity = r.Remaining });
     }
     catch (RpcException ex) { return MapError(ex); }
@@ -61,7 +75,7 @@ orders.MapGet("/", (ConcurrentDictionary<Guid, Order> store) => Results.Ok(store
 orders.MapGet("/{id:guid}", (Guid id, ConcurrentDictionary<Guid, Order> store) =>
     store.TryGetValue(id, out var o) ? Results.Ok(o) : Results.NotFound(new { error = "order not found" }));
 
-orders.MapPut("/{id:guid}", async (Guid id, UpdateOrderRequest req, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store) =>
+orders.MapPut("/{id:guid}", async (Guid id, UpdateOrderRequest req, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store, WebSocketHub hub) =>
 {
     if (!store.TryGetValue(id, out var order)) return Results.NotFound(new { error = "order not found" });
     if (order.Status != "Active") return Results.Conflict(new { error = "order is cancelled" });
@@ -72,19 +86,21 @@ orders.MapPut("/{id:guid}", async (Guid id, UpdateOrderRequest req, InventoryApi
         var r = await inv.AdjustAsync(new AdjustRequest { ReservationId = id.ToString(), NewQuantity = req.Quantity }, deadline: Deadline());
         order.Quantity = req.Quantity;
         order.CustomerName = req.CustomerName!;
+        await hub.NotifyAsync(id, order.ResourceId, "OrderUpdated", r.Remaining);
         return Results.Ok(new { order, remainingCapacity = r.Remaining });
     }
     catch (RpcException ex) { return MapError(ex); }
 });
 
-orders.MapDelete("/{id:guid}", async (Guid id, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store) =>
+orders.MapDelete("/{id:guid}", async (Guid id, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store, WebSocketHub hub) =>
 {
     if (!store.TryGetValue(id, out var order)) return Results.NotFound(new { error = "order not found" });
     if (order.Status != "Active") return Results.Conflict(new { error = "order already cancelled" });
     try
     {
-        await inv.ReleaseAsync(new ReleaseRequest { ReservationId = id.ToString() }, deadline: Deadline());
+        var rel = await inv.ReleaseAsync(new ReleaseRequest { ReservationId = id.ToString() }, deadline: Deadline());
         order.Status = "Cancelled";
+        await hub.NotifyAsync(id, order.ResourceId, "OrderCancelled", rel.Remaining);
         return Results.NoContent();
     }
     catch (RpcException ex) { return MapError(ex); }
@@ -102,4 +118,3 @@ app.MapPost("/api/reset", async (InventoryApi.InventoryApiClient inv, Concurrent
 });
 
 app.Run();
-
