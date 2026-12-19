@@ -1,0 +1,58 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261219195542
+Username: DESKTOP-5DASAIM\Sandy
+RunAs User: DESKTOP-5DASAIM\Sandy
+Configuration Name: 
+Machine: DESKTOP-5DASAIM (Microsoft Windows NT 10.0.22631.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 13212
+PSVersion: 5.1.22621.6133
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22621.6133
+BuildVersion: 10.0.22621.6133
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is logs\grpc-failure.log
+PS C:\Users\Sandy\SCM-4347> "=== gRPC failure test $(Get-Date) ==="
+=== gRPC failure test 12/19/2026 19:55:42 ===
+PS C:\Users\Sandy\SCM-4347> Invoke-RestMethod -Method Post -Uri "$root/api/reset" -Headers $h | Out-Null
+PS C:\Users\Sandy\SCM-4347> $a = Invoke-RestMethod -Method Post -Uri "$root/api/orders" -Headers $h -ContentType "application/json" -Body $body
+PS C:\Users\Sandy\SCM-4347> $countBefore = @(Invoke-RestMethod -Uri "$root/api/orders" -Headers $h).Count
+PS C:\Users\Sandy\SCM-4347> "Baseline: order $($a.order.id) created, orders in store = $countBefore"
+Baseline: order 6018c6fe-cc21-464a-a078-e3b99a0e2551 created, orders in store = 1
+PS C:\Users\Sandy\SCM-4347> "--- stopping inventory ---"
+--- stopping inventory ---
+PS C:\Users\Sandy\SCM-4347> docker stop inventory
+
+PS C:\Users\Sandy\SCM-4347> Start-Sleep 2
+PS C:\Users\Sandy\SCM-4347> Check "POST while inventory down -> 503 (not 201)" (Code POST "$root/api/orders" $body) 503
+>> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (503) Server Unavailable."
+PASS POST while inventory down -> 503 (not 201)                 expected=503 actual=503
+PS C:\Users\Sandy\SCM-4347> $countAfter = @(Invoke-RestMethod -Uri "$root/api/orders" -Headers $h).Count
+PS C:\Users\Sandy\SCM-4347> Check "no new order stored after failed POST" $countAfter $countBefore
+PASS no new order stored after failed POST                      expected=1 actual=1
+PS C:\Users\Sandy\SCM-4347> Check "DELETE while inventory down -> 503" (Code DELETE "$root/api/orders/$($a.order.id)" $null) 503
+>> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (503) Server Unavailable."
+PASS DELETE while inventory down -> 503                         expected=503 actual=503
+PS C:\Users\Sandy\SCM-4347> $st = (Invoke-RestMethod -Uri "$root/api/orders/$($a.order.id)" -Headers $h).status
+PS C:\Users\Sandy\SCM-4347> Check "order still Active after failed DELETE" $st "Active"
+PASS order still Active after failed DELETE                     expected=Active actual=Active
+PS C:\Users\Sandy\SCM-4347> "--- starting inventory ---"
+--- starting inventory ---
+PS C:\Users\Sandy\SCM-4347> docker start inventory
+
+PS C:\Users\Sandy\SCM-4347> Start-Sleep 10
+PS C:\Users\Sandy\SCM-4347> Check "service recovered: admin reset -> 200" (Code POST "$root/api/reset" $null) 200
+PASS service recovered: admin reset -> 200                      expected=200 actual=200
+PS C:\Users\Sandy\SCM-4347> Check "service recovered: POST -> 201" (Code POST "$root/api/orders" $body) 201
+PASS service recovered: POST -> 201                             expected=201 actual=201
+PS C:\Users\Sandy\SCM-4347> Invoke-RestMethod -Method Post -Uri "$root/api/reset" -Headers $h | Out-Null
+PS C:\Users\Sandy\SCM-4347> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261219195602
+**********************

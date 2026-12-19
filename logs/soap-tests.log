@@ -1,0 +1,130 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261219195326
+Username: DESKTOP-5DASAIM\Sandy
+RunAs User: DESKTOP-5DASAIM\Sandy
+Configuration Name: 
+Machine: DESKTOP-5DASAIM (Microsoft Windows NT 10.0.22631.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 13212
+PSVersion: 5.1.22621.6133
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22621.6133
+BuildVersion: 10.0.22621.6133
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is logs\soap-tests.log
+PS C:\Users\Sandy\SCM-4347> "=== SOAP tests $(Get-Date) ==="
+=== SOAP tests 12/19/2026 19:53:26 ===
+PS C:\Users\Sandy\SCM-4347> Invoke-RestMethod -Method Post -Uri "$root/api/reset" -Headers $h | Out-Null
+PS C:\Users\Sandy\SCM-4347> $wsdl = (Invoke-WebRequest "$root/soap/availability?wsdl" -UseBasicParsing).Content
+PS C:\Users\Sandy\SCM-4347> "WSDL served, length: $($wsdl.Length)"
+WSDL served, length: 1888
+PS C:\Users\Sandy\SCM-4347> $action = [regex]::Match($wsdl, 'soapAction="([^"]*GetAvailability[^"]*)"').Groups[1].Value
+PS C:\Users\Sandy\SCM-4347> "SOAPAction: $action"
+SOAPAction: http://scm4347.example/inventory/IAvailabilitySoapService/GetAvailability
+PS C:\Users\Sandy\SCM-4347> "--- 1) baseline (expected available 4367) ---"
+--- 1) baseline (expected available 4367) ---
+PS C:\Users\Sandy\SCM-4347> Soap tests\soap-valid.xml
+HTTP 200
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm4347.example/inventory"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Available>4367</Available><Capacity>4367</Capacity><ResourceId>4347-R1</ResourceId></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+PS C:\Users\Sandy\SCM-4347> "--- 2) after REST POST of 10 units (expected available 4357) ---"
+--- 2) after REST POST of 10 units (expected available 4357) ---
+PS C:\Users\Sandy\SCM-4347> $o = Invoke-RestMethod -Method Post -Uri "$root/api/orders" -Headers $h -ContentType "application/json" -Body '{"customerName":"Alice","resourceId":"4347-R1","quantity":10}'
+PS C:\Users\Sandy\SCM-4347> "REST order id: $($o.order.id), remainingCapacity: $($o.remainingCapacity)"
+REST order id: ee5fb614-d088-44eb-a735-11843dcf7972, remainingCapacity: 4357
+PS C:\Users\Sandy\SCM-4347> Soap tests\soap-valid.xml
+HTTP 200
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm4347.example/inventory"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Available>4357</Available><Capacity>4367</Capacity><ResourceId>4347-R1</ResourceId></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+PS C:\Users\Sandy\SCM-4347> "--- 3) invalid resource id (expected SOAP Fault) ---"
+--- 3) invalid resource id (expected SOAP Fault) ---
+PS C:\Users\Sandy\SCM-4347> Soap tests\soap-invalid.xml
+>> TerminatingError(Invoke-WebRequest): "s:InvalidResourceIdInvalid resource ID: WRONG-ID"
+HTTP 500
+
+PS C:\Users\Sandy\SCM-4347> "--- cleanup ---"
+--- cleanup ---
+PS C:\Users\Sandy\SCM-4347> Invoke-RestMethod -Method Delete -Uri "$root/api/orders/$($o.order.id)" -Headers $h | Out-Null
+PS C:\Users\Sandy\SCM-4347> Invoke-RestMethod -Method Post -Uri "$root/api/reset" -Headers $h | Out-Null
+PS C:\Users\Sandy\SCM-4347> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261219195330
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261219195416
+Username: DESKTOP-5DASAIM\Sandy
+RunAs User: DESKTOP-5DASAIM\Sandy
+Configuration Name: 
+Machine: DESKTOP-5DASAIM (Microsoft Windows NT 10.0.22631.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 13212
+PSVersion: 5.1.22621.6133
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22621.6133
+BuildVersion: 10.0.22621.6133
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is logs\soap-tests.log
+PS C:\Users\Sandy\SCM-4347> "--- 3) invalid resource id (expected SOAP Fault) ---"
+--- 3) invalid resource id (expected SOAP Fault) ---
+PS C:\Users\Sandy\SCM-4347> Get-Content tests\soap-invalid.xml
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:inv="http://scm4347.example/inventory">
+  <soapenv:Body>
+    <inv:GetAvailability>
+      <inv:resourceId>WRONG-ID</inv:resourceId>
+    </inv:GetAvailability>
+  </soapenv:Body>
+</soapenv:Envelope>
+PS C:\Users\Sandy\SCM-4347> try {
+    Invoke-WebRequest -Method Post -Uri "$root/soap/availability" -ContentType "text/xml; charset=utf-8" -Headers @{ SOAPAction = "`"$action`"" } -InFile tests\soap-invalid.xml -UseBasicParsing | Out-Null
+    "UNEXPECTED: request succeeded"
+} catch {
+    "HTTP $([int]$_.Exception.Response.StatusCode)"
+    $_.ErrorDetails.Message
+}
+>> TerminatingError(Invoke-WebRequest): "s:InvalidResourceIdInvalid resource ID: WRONG-ID"
+HTTP 500
+s:InvalidResourceIdInvalid resource ID: WRONG-ID
+PS C:\Users\Sandy\SCM-4347> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261219195417
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261219195453
+Username: DESKTOP-5DASAIM\Sandy
+RunAs User: DESKTOP-5DASAIM\Sandy
+Configuration Name: 
+Machine: DESKTOP-5DASAIM (Microsoft Windows NT 10.0.22631.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 13212
+PSVersion: 5.1.22621.6133
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22621.6133
+BuildVersion: 10.0.22621.6133
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is logs\soap-tests.log
+PS C:\Users\Sandy\SCM-4347> "--- 3b) raw SOAP Fault response (curl) ---"
+--- 3b) raw SOAP Fault response (curl) ---
+PS C:\Users\Sandy\SCM-4347> curl.exe -s -i -X POST "$root/soap/availability" -H "Content-Type: text/xml; charset=utf-8" -H "SOAPAction: ""http://scm4347.example/inventory/IAvailabilitySoapService/GetAvailability""" --data-binary "@tests/soap-invalid.xml"
+de><faultstring>Invalid resource ID: WRONG-ID</faultstring></s:Fault></s:Body></s:Envelope>
+PS C:\Users\Sandy\SCM-4347> ""
+
+PS C:\Users\Sandy\SCM-4347> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261219195453
+**********************

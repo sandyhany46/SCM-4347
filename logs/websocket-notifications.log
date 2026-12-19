@@ -1,0 +1,7 @@
+Connected to ws://127.0.0.1:5001/ws
+Sent: {"action":"subscribe","resourceId":"4347-R1"}
+[19:51:33] {"type":"subscribed","resourceId":"4347-R1"}
+[19:51:55] {"type":"event","transactionId":"c6a4549c-c4e0-4b1b-93ee-239420c77542","resourceId":"4347-R1","eventType":"OrderCreated","remainingCapacity":4357}
+[19:51:55] {"type":"event","transactionId":"c6a4549c-c4e0-4b1b-93ee-239420c77542","resourceId":"4347-R1","eventType":"OrderUpdated","remainingCapacity":4347}
+[19:51:56] {"type":"event","transactionId":"c6a4549c-c4e0-4b1b-93ee-239420c77542","resourceId":"4347-R1","eventType":"OrderCancelled","remainingCapacity":4367}
+Closed.
