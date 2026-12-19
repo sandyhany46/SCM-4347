@@ -14,7 +14,9 @@ builder.Services.AddSingleton<ConcurrentDictionary<Guid, Order>>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddSoap();
 var app = builder.Build();
+app.UseSoap();
 app.UseSwagger();
 app.UseSwaggerUI();
 
@@ -100,3 +102,4 @@ app.MapPost("/api/reset", async (InventoryApi.InventoryApiClient inv, Concurrent
 });
 
 app.Run();
+
