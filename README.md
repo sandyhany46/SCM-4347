@@ -1,4 +1,4 @@
-# SCM-4347# SCM-4347 - Microservices and API Integration
+# SCM-4347 - Microservices and API Integration
 
 | Item | Value |
 |---|---|
@@ -82,13 +82,30 @@ Any failure stops the pipeline (exit code 1). The JWT secret is read from the cl
 
 Evidence: `logs/pipeline-e465bbe.log` (success), `logs/pipeline-FAILURE-demo.log` (deliberate failing test; no deploy happened).
 
-## Testing
-
-```powershell
-$env:JWT_SECRET = "<same secret>"
-.\tests\security-tests.ps1 -BaseUrl http://127.0.0.1:5001
-```
-
 ## Sources of external code
 
 NuGet packages listed above and the official Microsoft, gRPC and CoreWCF documentation. Application code is my own work.
+
+## Testing
+
+Run in PowerShell from the repository root, with the containers (or a port-forward) listening on 127.0.0.1:5001.
+`JWT_SECRET` must be set in the environment (see token generation above).
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass   # allow local scripts in this session only
+New-Item -ItemType Directory -Force logs | Out-Null
+.\tests\api-tests.ps1 | Tee-Object logs\api-tests.log                 # REST CRUD, business rule, capacity, unchanged state
+.\tests\security-tests.ps1 | Tee-Object logs\security-tests.log       # JWT valid/invalid/missing/expired, 403 for non-admin
+.\tests\soap-tests.ps1 | Tee-Object logs\soap-tests.log               # SOAP response reflecting a REST order, SOAP Fault
+.\tests\grpc-failure-test.ps1 | Tee-Object logs\grpc-failure.log     # inventory stopped: 503, state unchanged
+```
+
+Each script prints one `PASS`/`FAIL` line per check and ends with `Failures: <n>`.
+
+WebSocket notifications (subscribe, then create/update/cancel an order over REST while the client is connected):
+
+```powershell
+.\tests\ws-client.ps1 -Url ws://127.0.0.1:5001/ws -Token $token -Seconds 30
+```
+
+Captured output is in `logs/websocket-notifications.log`; handshake security results are in `logs/websocket-security.log`.
