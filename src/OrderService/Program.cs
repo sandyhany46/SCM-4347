@@ -1,3 +1,7 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using Grpc.Core;
 using Grpc.Net.Client;
 using InventoryService.Grpc;
@@ -15,8 +19,34 @@ builder.Services.AddSingleton<WebSocketHub>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET");
+if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
+    throw new InvalidOperationException("JWT_SECRET environment variable (min 32 chars) is required");
+var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? "scm-4347-issuer";
+var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? "scm-4347-order-api";
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+            ValidAlgorithms = new[] { "HS256" },
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(5),
+            RoleClaimType = "role",
+            NameClaimType = "sub"
+        };
+    });
+builder.Services.AddAuthorization(o => o.AddPolicy("AdminOnly", p => p.RequireAssertion(ctx => ctx.User.Claims.Any(x => (x.Type == "role" || x.Type == System.Security.Claims.ClaimTypes.Role) && x.Value == "admin"))));
 builder.Services.AddSoap();
 var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseSoap();
 app.UseWebSockets();
 app.UseSwagger();
@@ -43,6 +73,11 @@ static DateTime Deadline() => DateTime.UtcNow.AddSeconds(5);
 
 app.MapGet("/ws", async (HttpContext ctx, WebSocketHub hub) =>
 {
+    if (ctx.User.Identity?.IsAuthenticated != true)
+    {
+        ctx.Response.StatusCode = 401;
+        return;
+    }
     if (!ctx.WebSockets.IsWebSocketRequest)
     {
         ctx.Response.StatusCode = 400;
@@ -52,7 +87,7 @@ app.MapGet("/ws", async (HttpContext ctx, WebSocketHub hub) =>
     await hub.HandleAsync(ws, ctx.RequestAborted);
 });
 
-var orders = app.MapGroup("/api/orders");
+var orders = app.MapGroup("/api/orders").RequireAuthorization();
 
 orders.MapPost("/", async (CreateOrderRequest req, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store, WebSocketHub hub) =>
 {
@@ -75,7 +110,7 @@ orders.MapGet("/", (ConcurrentDictionary<Guid, Order> store) => Results.Ok(store
 orders.MapGet("/{id:guid}", (Guid id, ConcurrentDictionary<Guid, Order> store) =>
     store.TryGetValue(id, out var o) ? Results.Ok(o) : Results.NotFound(new { error = "order not found" }));
 
-orders.MapPut("/{id:guid}", async (Guid id, UpdateOrderRequest req, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store, WebSocketHub hub) =>
+orders.MapPut("/{id:guid}", [Authorize(Policy = "AdminOnly")] async (Guid id, UpdateOrderRequest req, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store, WebSocketHub hub) =>
 {
     if (!store.TryGetValue(id, out var order)) return Results.NotFound(new { error = "order not found" });
     if (order.Status != "Active") return Results.Conflict(new { error = "order is cancelled" });
@@ -92,7 +127,7 @@ orders.MapPut("/{id:guid}", async (Guid id, UpdateOrderRequest req, InventoryApi
     catch (RpcException ex) { return MapError(ex); }
 });
 
-orders.MapDelete("/{id:guid}", async (Guid id, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store, WebSocketHub hub) =>
+orders.MapDelete("/{id:guid}", [Authorize(Policy = "AdminOnly")] async (Guid id, InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store, WebSocketHub hub) =>
 {
     if (!store.TryGetValue(id, out var order)) return Results.NotFound(new { error = "order not found" });
     if (order.Status != "Active") return Results.Conflict(new { error = "order already cancelled" });
@@ -106,7 +141,7 @@ orders.MapDelete("/{id:guid}", async (Guid id, InventoryApi.InventoryApiClient i
     catch (RpcException ex) { return MapError(ex); }
 });
 
-app.MapPost("/api/reset", async (InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store) =>
+app.MapPost("/api/reset", [Authorize(Policy = "AdminOnly")] async (InventoryApi.InventoryApiClient inv, ConcurrentDictionary<Guid, Order> store) =>
 {
     try
     {
@@ -118,3 +153,5 @@ app.MapPost("/api/reset", async (InventoryApi.InventoryApiClient inv, Concurrent
 });
 
 app.Run();
+
+

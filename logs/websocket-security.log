@@ -1,0 +1,4 @@
+WebSocket handshake security test - 12/19/2026 18:02:55
+no token      -> HTTP 401
+bad token     -> HTTP 401
+valid token   -> connected, received {"type":"subscribed","resourceId":"4347-R1"}

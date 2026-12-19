@@ -1,9 +1,11 @@
 param(
     [string]$Resource = "4347-R1",
     [string]$Url = "ws://localhost:5001/ws",
-    [int]$Seconds = 90
+    [int]$Seconds = 90,
+    [string]$Token = ""
 )
 $ws = [System.Net.WebSockets.ClientWebSocket]::new()
+if ($Token) { $ws.Options.SetRequestHeader("Authorization", "Bearer $Token") }
 $ws.ConnectAsync([Uri]$Url, [Threading.CancellationToken]::None).Wait()
 Write-Host "Connected to $Url"
 
@@ -26,3 +28,4 @@ while ($ws.State -eq [Net.WebSockets.WebSocketState]::Open -and (Get-Date) -lt $
 }
 $ws.Abort()
 Write-Host "Closed."
+
