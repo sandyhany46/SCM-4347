@@ -1,0 +1,148 @@
+
+[19:09:08] Pipeline started for commit 75ab053
+[19:09:08] >> build order image scm-4347-order-service:75ab053
+#0 building with "desktop-linux" instance using docker driver
+System.Management.Automation.RemoteException
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 435B done
+#1 DONE 0.0s
+System.Management.Automation.RemoteException
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#2 ...
+System.Management.Automation.RemoteException
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+#3 DONE 0.4s
+System.Management.Automation.RemoteException
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#2 DONE 0.4s
+System.Management.Automation.RemoteException
+#4 [internal] load .dockerignore
+#4 transferring context: 69B done
+#4 DONE 0.0s
+System.Management.Automation.RemoteException
+#5 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4
+#5 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4 0.1s done
+#5 DONE 0.1s
+System.Management.Automation.RemoteException
+#6 [build 1/5] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+#6 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e 0.1s done
+#6 DONE 0.1s
+System.Management.Automation.RemoteException
+#7 [internal] load build context
+#7 transferring context: 18.56kB done
+#7 DONE 0.0s
+System.Management.Automation.RemoteException
+#8 [stage-1 2/3] WORKDIR /app
+#8 CACHED
+System.Management.Automation.RemoteException
+#9 [build 2/5] WORKDIR /src
+#9 CACHED
+System.Management.Automation.RemoteException
+#10 [build 3/5] COPY src/InventoryService/Protos/ src/InventoryService/Protos/
+#10 CACHED
+System.Management.Automation.RemoteException
+#11 [build 4/5] COPY src/OrderService/ src/OrderService/
+#11 CACHED
+System.Management.Automation.RemoteException
+#12 [build 5/5] RUN dotnet publish src/OrderService/OrderService.csproj -c Release -o /app
+#12 CACHED
+System.Management.Automation.RemoteException
+#13 [stage-1 3/3] COPY --from=build /app .
+#13 CACHED
+System.Management.Automation.RemoteException
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:12a26ef5b2edf0c87bcc994047c8284ec3f9b8d95027a645470bb10fda4c3a6f done
+#14 exporting config sha256:af351157fb4e116fb5ad9ea680110356fe52f321bc3b126e09ba80cbd2626d49 done
+#14 exporting attestation manifest sha256:aaaeca7cfc4e90da916558075706c3b4d4b51e2106f59e42c841ea3a944f4c18 0.0s done
+#14 exporting manifest list sha256:9fd14bbc141bd8b2cee56c77ef2a2d1d7ad6e25fd12cbcd4cdff971714d8bf96
+#14 exporting manifest list sha256:9fd14bbc141bd8b2cee56c77ef2a2d1d7ad6e25fd12cbcd4cdff971714d8bf96 0.0s done
+#14 naming to docker.io/library/scm-4347-order-service:75ab053 done
+#14 unpacking to docker.io/library/scm-4347-order-service:75ab053 0.0s done
+#14 DONE 0.2s
+[19:09:10] >> build inventory image scm-4347-inventory-service:75ab053
+#0 building with "desktop-linux" instance using docker driver
+System.Management.Automation.RemoteException
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 396B done
+#1 DONE 0.0s
+System.Management.Automation.RemoteException
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#2 ...
+System.Management.Automation.RemoteException
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+#3 DONE 0.2s
+System.Management.Automation.RemoteException
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#2 DONE 0.2s
+System.Management.Automation.RemoteException
+#4 [internal] load .dockerignore
+#4 transferring context: 69B 0.0s done
+#4 DONE 0.0s
+System.Management.Automation.RemoteException
+#5 [internal] load build context
+#5 DONE 0.0s
+System.Management.Automation.RemoteException
+#6 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4
+#6 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4 0.1s done
+#6 DONE 0.1s
+System.Management.Automation.RemoteException
+#7 [build 1/4] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+#7 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e 0.1s done
+#7 DONE 0.1s
+System.Management.Automation.RemoteException
+#5 [internal] load build context
+#5 transferring context: 9.22kB done
+#5 DONE 0.0s
+System.Management.Automation.RemoteException
+#8 [stage-1 2/3] WORKDIR /app
+#8 CACHED
+System.Management.Automation.RemoteException
+#9 [build 2/4] WORKDIR /src
+#9 CACHED
+System.Management.Automation.RemoteException
+#10 [build 3/4] COPY src/InventoryService/ src/InventoryService/
+#10 CACHED
+System.Management.Automation.RemoteException
+#11 [build 4/4] RUN dotnet publish src/InventoryService/InventoryService.csproj -c Release -o /app
+#11 CACHED
+System.Management.Automation.RemoteException
+#12 [stage-1 3/3] COPY --from=build /app .
+#12 CACHED
+System.Management.Automation.RemoteException
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:29e1e0103f970aeadae05f292e4513759007181d3f516adf327c8a7884c66f55 done
+#13 exporting config sha256:8fd34887b70a6c8528b4f911f295e386bade1e73084b37409d5edfca9ec4f5d8 done
+#13 exporting attestation manifest sha256:0df8450c5cc4ea0caefd0cf41495a08d1e3f1265061cbb275aa12333261f7e1e
+#13 exporting attestation manifest sha256:0df8450c5cc4ea0caefd0cf41495a08d1e3f1265061cbb275aa12333261f7e1e 0.0s done
+#13 exporting manifest list sha256:88600a3d9719e81196dda3efa02c99f3037a2f640847d17395ce9da1d66354bd 0.0s done
+#13 naming to docker.io/library/scm-4347-inventory-service:75ab053 done
+#13 unpacking to docker.io/library/scm-4347-inventory-service:75ab053 0.0s done
+#13 DONE 0.2s
+[19:09:11] >> create test network
+9590c48f44eb55bdba95377a8a1c32cdedbac8bb98bdf30236104b1d1cd2f340
+[19:09:11] >> start test inventory
+98e5dc63a93dd6356184f0252122d0e0f7560f6fd2b232b5ed30a48a3ade722f
+[19:09:12] >> start test order
+7996135e13f1b57ff3d1996bc313e9c881b5366c40c6da6d90fdbae6abbf4c9d
+[19:09:12] >> wait for test order service
+[19:09:13] >> API + security tests
+PASS admin reset                                   expected=200 actual=200
+PASS GET without token                             expected=401 actual=401
+PASS POST without token                            expected=401 actual=401
+PASS garbage token                                 expected=401 actual=401
+PASS expired token                                 expected=401 actual=401
+PASS wrong signature                               expected=401 actual=401
+PASS wrong audience                                expected=401 actual=401
+PASS wrong issuer                                  expected=401 actual=401
+PASS user POST (valid token)                       expected=201 actual=201
+PASS user GET by id                                expected=200 actual=200
+PASS user PUT -> forbidden                         expected=403 actual=403
+PASS user DELETE -> forbidden                      expected=403 actual=403
+PASS user reset -> forbidden                       expected=403 actual=403
+PASS admin PUT                                     expected=200 actual=200
+PASS admin DELETE                                  expected=204 actual=204
+FAIL admin reset (cleanup)                         expected=999 actual=200
+Failures: 1
+[19:09:14] PIPELINE FAILED at stage: API + security tests
