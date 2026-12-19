@@ -1,5 +1,6 @@
+﻿param([string]$BaseUrl = "http://127.0.0.1:5001")
 if (-not $env:JWT_SECRET) { $env:JWT_SECRET = [Environment]::GetEnvironmentVariable("JWT_SECRET","User") }
-$base = "http://localhost:5001/api"
+$base = "$BaseUrl/api"
 $mk = Join-Path $PSScriptRoot "make-token.ps1"
 
 $admin   = & $mk -Role admin -Subject admin1
@@ -53,3 +54,5 @@ Check "admin DELETE"                   (Call DELETE "$base/orders/$id" $admin $n
 Check "admin reset (cleanup)"          (Call POST   "$base/reset" $admin $null) 200
 
 "Failures: $script:fail"
+if ($script:fail -gt 0) { exit 1 }
+
